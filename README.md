@@ -1,97 +1,99 @@
 # Sistema de Ordens de Serviço
 
-Sistema para assistência técnica, em Python, Django e Bootstrap 5.
+Sistema web para assistências técnicas e oficinas controlarem os consertos,
+do recebimento do aparelho até a entrega.
 
-## 1. O que instalar
+## O que é
 
-- Python 3.10 ou superior (python.org). No Windows, marque **Add Python to PATH**.
-- VS Code (opcional).
+A equipe registra o cliente, o aparelho e o defeito, gerando uma **ordem de
+serviço (OS)** com protocolo. O cliente acompanha o status pela internet, sem login.
 
-Confira no terminal: `python --version`
+**Funcionalidades**
 
-## 2. Primeira vez (Windows, PowerShell)
+- Cadastro de clientes, aparelhos, peças e serviços.
+- OS com defeito, diagnóstico, técnico, prazo e status.
+- Baixa e devolução automática de estoque.
+- Total da OS calculado pelo sistema.
+- Consulta pública por protocolo ou CPF.
+- Painel com indicadores, gráficos, atrasos e faturamento do mês.
 
-No VS Code: *Terminal > New Terminal*. Entre na pasta que contém o arquivo
-`manage.py` (confira com `dir`; se preciso, `cd sistema_os`).
+## Por que usar
 
-Rode um comando por vez:
+- **Organização:** substitui papel e planilhas soltas, com o histórico de cada aparelho.
+- **Menos ligações:** o cliente consulta o status sozinho.
+- **Estoque confiável:** não permite usar mais peças do que existem.
+- **Prazos visíveis:** as OS atrasadas aparecem em destaque.
+
+## Como usar
+
+1. Entre em `/login/` com um usuário da equipe.
+2. Cadastre as peças e os serviços em **Peças e serviços**.
+3. Em **Clientes**, cadastre o cliente. Em seguida o sistema pede o aparelho e abre a OS.
+4. Na OS, adicione as peças e os serviços usados.
+5. Atualize o status: Aberta, Em análise, Aguardando peça, Concluída ou Entregue.
+6. O cliente consulta o andamento na página inicial (`/`).
+
+## Tecnologias e motivos das escolhas
+
+| O que usei | Por quê |
+|---|---|
+| Python e Django | Para aprender backend. Já traz ORM, autenticação, proteção CSRF e admin |
+| SQLite | Não exige instalação no desenvolvimento |
+| PostgreSQL (opção para produção) | Lida melhor com vários usuários ao mesmo tempo |
+| Bootstrap 5 | Telas responsivas com pouco CSS |
+| Chart.js | Gráficos do painel |
+| WhiteNoise e Gunicorn | Arquivos estáticos e servidor em produção |
+
+### Decisões de projeto
+
+- **Tabela intermediária `ItemOS`:** guarda quantidade e preço de cada item na OS.
+  O preço é copiado, então reajustes não alteram OS antigas.
+- **Estoque em `services.py`, sem signals:** o fluxo fica explícito e testável.
+  A transação garante que item e estoque sejam salvos juntos.
+- **Protocolo aleatório:** mais difícil de adivinhar que um número sequencial.
+- **Views em função e em classe:** funções para telas com lógica própria,
+  classes para cadastros repetitivos.
+- **Configuração por variáveis de ambiente:** senhas e chaves ficam fora do código.
+
+### Limitações conhecidas
+
+- A consulta por CPF mostra o status a quem souber o número.
+- A consulta não limita o número de tentativas.
+
+## Como rodar
+
+Precisa de Python 3.10 ou superior. Na pasta do `manage.py`, no PowerShell:
 
 ```powershell
-python -m venv .venv                 # cria o ambiente isolado
-.venv\Scripts\Activate.ps1           # ativa (aparece (.venv) no terminal)
-pip install -r requirements.txt      # instala as dependências
-$env:DJANGO_DEBUG="1"                # modo de desenvolvimento
-python manage.py migrate             # cria as tabelas
-python manage.py createsuperuser     # cria seu usuário (a senha não aparece)
-python manage.py runserver           # liga o sistema
-```
-
-### Linux ou macOS
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-export DJANGO_DEBUG=1
+$env:DJANGO_DEBUG="1"
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## 3. Nas próximas vezes (Windows)
+No Linux ou macOS, ative com `source .venv/bin/activate` e use
+`export DJANGO_DEBUG=1`. Depois acesse http://127.0.0.1:8000/login/.
 
-```powershell
-.venv\Scripts\Activate.ps1
-$env:DJANGO_DEBUG="1"
-python manage.py runserver
-```
+Nas próximas vezes, basta ativar o ambiente, definir `DJANGO_DEBUG` e rodar
+`python manage.py runserver`.
 
-Para desligar: `Ctrl+C`.
+**Problemas comuns**
 
-## 4. Endereços
+- Scripts desabilitados: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
+- `python` não reconhecido: use `py`.
+- `KeyError: 'DJANGO_SECRET_KEY'`: faltou definir `DJANGO_DEBUG`.
 
-| Endereço | Para quê |
-|---|---|
-| http://127.0.0.1:8000/ | Cliente consulta a OS, sem login |
-| http://127.0.0.1:8000/login/ | Entrada da equipe |
-| http://127.0.0.1:8000/dashboard/ | Painel |
-| http://127.0.0.1:8000/admin/ | Usuários e configurações |
-
-## 5. Como abrir uma OS
-
-1. Entre em `/login/` com o usuário criado.
-2. **Clientes > + Novo cliente** e salve. O CPF precisa ser válido.
-3. A tela de aparelho abre em seguida. Preencha e salve.
-4. A tela da OS abre com o aparelho selecionado. Informe defeito, técnico e prazo.
-5. Na OS, adicione peças e serviços (o estoque baixa sozinho).
-6. Use **Editar / mudar status** até a entrega.
-
-Cliente já cadastrado: **Ordens de Serviço > + Nova OS**.
-Cadastre antes as peças em **Peças e serviços**.
-
-Para ter outros técnicos, crie usuários em `/admin/` marcando **Membro da equipe**.
-
-## 6. Problemas comuns
-
-- **Execução de scripts desabilitada:** `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
-- **python não reconhecido:** use `py` no lugar de `python`.
-- **can't open file manage.py:** você está na pasta errada; use `cd`.
-- **KeyError: 'DJANGO_SECRET_KEY':** faltou `$env:DJANGO_DEBUG="1"`.
-- **no such column:** rode `python manage.py migrate`.
-
-## 7. Testes
+## Testes
 
 ```
 python manage.py test
 ```
 
-## 8. Produção (Linux)
+## Produção
 
-Defina `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `POSTGRES_DB`,
-`POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_HOST`. Não defina `DJANGO_DEBUG`.
-
-```bash
-python manage.py migrate
-python manage.py collectstatic --noinput
-gunicorn config.wsgi
-```
+Defina `DJANGO_SECRET_KEY` e `DJANGO_ALLOWED_HOSTS`. Para PostgreSQL, defina
+também `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_HOST`.
+Não defina `DJANGO_DEBUG`.
