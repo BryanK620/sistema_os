@@ -1,0 +1,7 @@
+{% extends "oficina/lista.html" %}
+{% block titulo %}Peças e serviços{% endblock %}
+{% block novo %}<a class="btn btn-primary" href="{% url 'item_novo' %}">+ Novo item</a>{% endblock %}
+{% block tabela %}<table class="table"><tr><th>Nome</th><th>Tipo</th><th>Preço</th><th>Estoque</th></tr>
+{% for i in object_list %}<tr><td><a href="{% url 'item_editar' i.pk %}">{{ i.nome }}</a></td><td>{{ i.get_tipo_display }}</td>
+<td>R$ {{ i.preco }}</td><td>{% if i.tipo == "PECA" %}{{ i.estoque }}{% else %}-{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">Nenhum item.</td></tr>{% endfor %}</table>{% endblock %}

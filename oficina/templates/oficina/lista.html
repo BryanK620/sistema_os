@@ -1,0 +1,8 @@
+{% extends "oficina/base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">{% block titulo %}{% endblock %}</h1>{% block novo %}{% endblock %}</div>
+<form class="mb-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar e apertar Enter"></form>
+<div class="card card-body">{% block tabela %}{% endblock %}</div>
+{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}">Anterior</a>{% endif %}
+{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}">Próxima</a>{% endif %}
+{% endblock %}

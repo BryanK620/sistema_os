@@ -1,0 +1,21 @@
+{% extends "oficina/base.html" %}
+{% block conteudo %}
+{% if not user.is_staff %}<a href="{% url 'login' %}">Área da equipe</a>{% endif %}
+<h1 class="h3">Consultar ordem de serviço</h1>
+<form method="post" class="mb-4">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Consultar</button>
+</form>
+{% if ordens is not None %}
+  {% for os in ordens %}
+    <div class="card mb-2"><div class="card-body">
+      <h2 class="h5">{{ os.protocolo }}</h2>
+      <p class="mb-1">{{ os.equipamento }}</p>
+      <span class="badge text-bg-primary">{{ os.get_status_display }}</span>
+    </div></div>
+  {% empty %}
+    <div class="alert alert-warning">Nenhuma OS encontrada.</div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

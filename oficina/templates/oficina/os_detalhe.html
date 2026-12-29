@@ -1,0 +1,21 @@
+{% extends "oficina/base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">{{ os.protocolo }}</h1>
+  <a class="btn btn-outline-primary" href="{% url 'os_editar' os.pk %}">Editar / mudar status</a></div>
+<div class="card card-body mb-3">
+  <p><b>Cliente:</b> {{ os.cliente }}<br><b>Aparelho:</b> {{ os.equipamento }}<br>
+  <b>Status:</b> {{ os.get_status_display }}<br><b>Defeito:</b> {{ os.defeito_relatado }}<br>
+  <b>Diagnóstico:</b> {{ os.diagnostico|default:"-" }}</p>
+</div>
+<div class="card card-body">
+  <h2 class="h6">Peças e serviços</h2>
+  <table class="table">
+  {% for l in os.itens.all %}<tr><td>{{ l }}</td><td>R$ {{ l.preco_unitario }} cada</td>
+    <td class="text-end"><form method="post" action="{% url 'item_remover' l.pk %}">{% csrf_token %}
+    <button class="btn btn-sm btn-outline-danger">Remover</button></form></td></tr>
+  {% empty %}<tr><td>Nenhum item.</td></tr>{% endfor %}
+  </table>
+  <p class="fs-5">Total: <b>R$ {{ os.valor_total|floatformat:"2g" }}</b></p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Adicionar</button></form>
+</div>
+{% endblock %}

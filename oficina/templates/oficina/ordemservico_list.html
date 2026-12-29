@@ -1,0 +1,4 @@
+{% extends "oficina/lista.html" %}
+{% block titulo %}Ordens de Serviço{% endblock %}
+{% block novo %}<a class="btn btn-primary" href="{% url 'os_nova' %}">+ Nova OS</a>{% endblock %}
+{% block tabela %}{% include "oficina/tabela_os.html" with ordens=object_list %}{% endblock %}

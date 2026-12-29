@@ -1,0 +1,8 @@
+{% extends "oficina/base.html" %}
+{% block conteudo %}
+<div class="card card-body" style="max-width: 640px">
+  <h1 class="h4">{{ titulo }}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <button class="btn btn-primary">Salvar</button></form>
+</div>
+{% endblock %}

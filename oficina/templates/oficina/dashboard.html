@@ -1,0 +1,39 @@
+{% extends "oficina/base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-content-between mb-3">
+  <div><h1 class="h4 mb-0">Olá, {{ user.get_username }}!</h1>Resumo das ordens de serviço</div>
+  <a class="btn btn-primary align-self-center" href="{% url 'os_nova' %}">+ Nova OS</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="card card-body">Total de OS<b class="fs-2 text-primary">{{ r.total }}</b></div></div>
+  <div class="col-6 col-xl-3"><div class="card card-body">Em andamento<b class="fs-2 text-warning">{{ r.andamento }}</b></div></div>
+  <div class="col-6 col-xl-3"><div class="card card-body">Concluídas<b class="fs-2 text-success">{{ r.concluidas }}</b></div></div>
+  <div class="col-6 col-xl-3"><div class="card card-body">Atrasadas<b class="fs-2 text-danger">{{ r.atrasadas }}</b></div></div>
+</div>
+<p>Faturamento do mês (OS concluídas): <b>R$ {{ faturamento|floatformat:"2g" }}</b></p>
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="card card-body h-100"><h2 class="h6">OS por status</h2>
+    <div style="height:260px"><canvas id="rosca"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="card card-body h-100"><h2 class="h6">OS abertas nos últimos 7 dias</h2>
+    <div style="height:260px"><canvas id="linha"></canvas></div></div></div>
+</div>
+<div class="card card-body"><h2 class="h6">Ordens de serviço recentes</h2>
+  {% include "oficina/tabela_os.html" with ordens=recentes %}
+  <a class="text-center" href="{% url 'ordens' %}">Ver todas as OS</a>
+</div>
+{{ rosca|json_script:"d-rosca" }}{{ dias|json_script:"d-dias" }}{{ por_dia|json_script:"d-dia" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const ler = id => JSON.parse(document.getElementById(id).textContent);
+new Chart(document.getElementById("rosca"), {type: "doughnut",
+  data: {labels: ["Em aberto", "Em andamento", "Concluídas", "Atrasadas"],
+         datasets: [{data: ler("d-rosca"), backgroundColor: ["#2563eb", "#f59e0b", "#16a34a", "#dc2626"]}]},
+  options: {maintainAspectRatio: false, plugins: {legend: {position: "right"}}}});
+new Chart(document.getElementById("linha"), {type: "line",
+  data: {labels: ler("d-dias"), datasets: [{label: "OS", data: ler("d-dia"), borderColor: "#2563eb"}]},
+  options: {maintainAspectRatio: false, scales: {y: {beginAtZero: true, ticks: {precision: 0}}},
+            plugins: {legend: {display: false}}}});
+</script>
+{% endblock %}
